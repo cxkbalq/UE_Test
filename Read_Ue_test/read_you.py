@@ -79,11 +79,21 @@ def get_relative_location(pm, scene_component_address):
 def is_enemy_actor(pm, actor_address):
     """简单的敌人检测逻辑 - 可以根据需要扩展"""
     try:
-        # 这里可以添加更复杂的敌人检测逻辑
-        # 比如检查Actor的类名、标签等
-        return True  # 暂时返回所有Actor
+        # 这里可以添加更复杂的敌人检测逻辑（例如判断类名、ID等）
+        return True  # 暂时认为所有Actor都是敌人
     except:
         return False
+
+
+def is_valid_location(location):
+    """检查坐标是否有效"""
+    x, y, z = location
+    # 过滤掉无效坐标，比如全是0或者绝对值特别大（UE里常见无效数是±1e10）
+    if (x == 0 and y == 0 and z == 0):
+        return False
+    if abs(x) > 1e6 or abs(y) > 1e6 or abs(z) > 1e6:
+        return False
+    return True
 
 
 if __name__ == "__main__":
@@ -113,19 +123,21 @@ if __name__ == "__main__":
         enemy_count = 0
         for i, actor_address in enumerate(actors):
             if is_enemy_actor(pm, actor_address):
-                print(f"\n    敌人[{enemy_count}] AActor: 0x{actor_address:X}")
-
                 root_component = get_root_component(pm, actor_address)
-                if root_component:
-                    print(f"        RootComponent: 0x{root_component:X}")
+                if not root_component:
+                    continue
 
-                    location = get_relative_location(pm, root_component)
-                    print(f"        位置 -> X:{location[0]:.2f}, Y:{location[1]:.2f}, Z:{location[2]:.2f}")
-                    enemy_count += 1
-                else:
-                    print("        无法获取RootComponent")
+                location = get_relative_location(pm, root_component)
+                if not is_valid_location(location):
+                    continue  # 跳过无效坐标
 
-        print(f"\n[+] 总共找到 {enemy_count} 个敌人")
+                print(f"\n    敌人[{enemy_count}] AActor: 0x{actor_address:X}")
+                print(f"        RootComponent: 0x{root_component:X}")
+                print(f"        位置 -> X:{location[0]:.2f}, Y:{location[1]:.2f}, Z:{location[2]:.2f}")
+
+                enemy_count += 1
+
+        print(f"\n[+] 总共找到 {enemy_count} 个有效敌人")
 
     except pymem.exception.PymemError as e:
         print(f"[-] Pymem错误: {e}")

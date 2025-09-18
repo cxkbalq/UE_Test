@@ -109,7 +109,7 @@ def get_localplayers(pm, gameinstance):
 
     print(f"[+] LocalPlayers Count: {count}")
     for i in range(count):
-        lp = read_pointer(pm, data_ptr + i * 0x8)  # LocalPlayer*
+        lp = read_pointer(pm, data_ptr + i * 0x10)  # LocalPlayer*
         print(f"    LocalPlayer[{i}] : 0x{lp:X}")
 
         player_controller = read_pointer(pm, lp + ULocalPlayer_PlayerController)
